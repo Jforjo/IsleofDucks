@@ -34,6 +34,7 @@ import { CommandData as CoinToCopper } from "./cointocopper";
 import { CommandData as UsersWhoMeetReq } from "./userswhomeetreq";
 import { CommandData as Unverify } from "./unverify";
 import { CommandData as Help } from "@/discord/commandDatas/help";
+import { CommandData as ReplacePinnedCommands } from "./replacepinnedcommands";
 
 export default async function(
     interaction: APIChatInputApplicationCommandInteraction
@@ -104,7 +105,8 @@ export default async function(
         UsersWhoMeetReq,
         Unverify,
         Strike,
-        Strikelist
+        Strikelist,
+        ReplacePinnedCommands,
     ] as RESTPutAPIApplicationCommandsJSONBody);
 
     console.log(result);
