@@ -54,6 +54,12 @@ export default async function(
         type: InteractionResponseType.ChannelMessageWithSource,
         data: {
             flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2,
+            components: [
+                {
+                    type: ComponentType.TextDisplay,
+                    content: `<t:${Math.floor(timestamp.getTime() / 1000) + 60}:R>`
+                }
+            ]
         }
     });
     // await CreateInteractionResponse(interaction.id ,interaction.token, {
@@ -61,12 +67,6 @@ export default async function(
     // });
 
     // let linked = 0;
-            components: [
-                {
-                    type: ComponentType.TextDisplay,
-                    content: `<t:${Math.floor(timestamp.getTime() / 1000) + 60}:R>`
-                }
-            ]
     // const discUsers = await GetAllGuildMembers(IsleofDucks.serverID);
     // const minecraftUsers = await getAllMinecraftUsers();
     // const alreadyLinked = await getAllLinkedUsers();
