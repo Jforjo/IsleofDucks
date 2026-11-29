@@ -53,8 +53,7 @@ export default async function(
     await CreateInteractionResponse(interaction.id, interaction.token, {
         type: InteractionResponseType.ChannelMessageWithSource,
         data: {
-            flags: MessageFlags.Ephemeral,
-            content: `<t:${Math.floor(timestamp.getTime() / 1000) + 60}:R>`
+            flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2,
         }
     });
     // await CreateInteractionResponse(interaction.id ,interaction.token, {
@@ -62,6 +61,12 @@ export default async function(
     // });
 
     // let linked = 0;
+            components: [
+                {
+                    type: ComponentType.TextDisplay,
+                    content: `<t:${Math.floor(timestamp.getTime() / 1000) + 60}:R>`
+                }
+            ]
     // const discUsers = await GetAllGuildMembers(IsleofDucks.serverID);
     // const minecraftUsers = await getAllMinecraftUsers();
     // const alreadyLinked = await getAllLinkedUsers();
@@ -172,7 +177,13 @@ export default async function(
     const items = await getHypixelItems();
     if (!items.success) {
         await FollowupMessage(interaction.token, {
-            content: `Failed to fetch Hypixel items`,
+            flags: MessageFlags.IsComponentsV2,
+            components: [
+                {
+                    type: ComponentType.TextDisplay,
+                    content: `<t:${Math.floor(timestamp.getTime() / 1000) + 60}:R>`
+                }
+            ]
         });
         return NextResponse.json(
             { success: false, error: "Failed to fetch Hypixel items" },
@@ -182,7 +193,13 @@ export default async function(
     const bazaar = await getHypixelBazaar();
     if (!bazaar.success) {
         await FollowupMessage(interaction.token, {
-            content: `Failed to fetch Hypixel bazaar`,
+            flags: MessageFlags.IsComponentsV2,
+            components: [
+                {
+                    type: ComponentType.TextDisplay,
+                    content: `<t:${Math.floor(timestamp.getTime() / 1000) + 60}:R>`
+                }
+            ]
         });
         return NextResponse.json(
             { success: false, error: "Failed to fetch Hypixel bazaar" },
