@@ -215,7 +215,11 @@ export default async function(
             bazaarPrice: value.sell_summary.sort((a, b) => b.pricePerUnit - a.pricePerUnit)[0]?.pricePerUnit ?? 0,
             npcSellPrice: item?.npc_sell_price ?? 0,
         }
-    }).filter((p): p is NonNullable<typeof p> => p !== undefined).sort((a, b) => (b.npcSellPrice - b.bazaarPrice) - (a.npcSellPrice - a.bazaarPrice));
+    }).filter((p): p is NonNullable<typeof p> => p !== undefined).sort((a, b) => {
+        const aReturn = a.bazaarPrice > 0 ? (a.npcSellPrice - a.bazaarPrice) / a.bazaarPrice : -Infinity;
+        const bReturn = b.bazaarPrice > 0 ? (b.npcSellPrice - b.bazaarPrice) / b.bazaarPrice : -Infinity;
+        return bReturn - aReturn;
+    });
 
     const message = {
         flags: MessageFlags.IsComponentsV2,
