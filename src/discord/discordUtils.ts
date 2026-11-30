@@ -1,6 +1,6 @@
 import { sql } from "@vercel/postgres";
 import { Permissions, Snowflake } from "discord-api-types/globals"
-import { APIGuild, APIGuildMember, APIInteractionResponseCallbackData, APIMessage, APIMessageTopLevelComponent, APIUser, ComponentType, RESTDeleteAPIChannelResult, RESTGetAPIChannelMessageResult, RESTGetAPIChannelMessagesQuery, RESTGetAPIChannelMessagesResult, RESTGetAPIChannelResult, RESTGetAPIGuildChannelsResult, RESTGetAPIGuildMemberResult, RESTGetAPIGuildMembersQuery, RESTGetAPIGuildMembersResult, RESTGetAPIGuildResult, RESTGetAPIWebhookWithTokenMessageResult, RESTPatchAPIChannelJSONBody, RESTPatchAPIChannelMessageJSONBody, RESTPatchAPIChannelMessageResult, RESTPatchAPIChannelResult, RESTPatchAPIGuildMemberJSONBody, RESTPatchAPIGuildMemberResult, RESTPatchAPIWebhookJSONBody, RESTPatchAPIWebhookResult, RESTPatchAPIWebhookWithTokenMessageJSONBody, RESTPatchAPIWebhookWithTokenMessageResult, RESTPostAPIChannelMessageJSONBody, RESTPostAPIChannelMessageResult, RESTPostAPIChannelMessagesThreadsResult, RESTPostAPIGuildChannelJSONBody, RESTPostAPIGuildChannelResult, RESTPostAPIGuildForumThreadsJSONBody, RESTPostAPIInteractionCallbackJSONBody, RESTPostAPIInteractionCallbackWithResponseResult, RESTPostAPIWebhookWithTokenJSONBody, RESTPostAPIWebhookWithTokenQuery, RESTPostAPIWebhookWithTokenResult, RESTPutAPIApplicationCommandsJSONBody, RESTPutAPIApplicationCommandsResult, RESTPutAPIApplicationGuildCommandsJSONBody, RESTPutAPIApplicationGuildCommandsResult, RouteBases, Routes } from "discord-api-types/v10";
+import { APIGuild, APIGuildMember, APIInteractionResponseCallbackData, APIMessage, APIMessageTopLevelComponent, APIUser, ChannelType, ComponentType, ForumLayoutType, OverwriteType, PermissionFlagsBits, RESTDeleteAPIChannelResult, RESTGetAPIChannelMessageResult, RESTGetAPIChannelMessagesQuery, RESTGetAPIChannelMessagesResult, RESTGetAPIChannelResult, RESTGetAPIGuildChannelsResult, RESTGetAPIGuildMemberResult, RESTGetAPIGuildMembersQuery, RESTGetAPIGuildMembersResult, RESTGetAPIGuildResult, RESTGetAPIWebhookWithTokenMessageResult, RESTPatchAPIChannelJSONBody, RESTPatchAPIChannelMessageJSONBody, RESTPatchAPIChannelMessageResult, RESTPatchAPIChannelResult, RESTPatchAPIGuildMemberJSONBody, RESTPatchAPIGuildMemberResult, RESTPatchAPIWebhookJSONBody, RESTPatchAPIWebhookResult, RESTPatchAPIWebhookWithTokenMessageJSONBody, RESTPatchAPIWebhookWithTokenMessageResult, RESTPostAPIChannelMessageJSONBody, RESTPostAPIChannelMessageResult, RESTPostAPIChannelMessagesThreadsResult, RESTPostAPIGuildChannelJSONBody, RESTPostAPIGuildChannelResult, RESTPostAPIGuildForumThreadsJSONBody, RESTPostAPIInteractionCallbackJSONBody, RESTPostAPIInteractionCallbackWithResponseResult, RESTPostAPIWebhookWithTokenJSONBody, RESTPostAPIWebhookWithTokenQuery, RESTPostAPIWebhookWithTokenResult, RESTPutAPIApplicationCommandsJSONBody, RESTPutAPIApplicationCommandsResult, RESTPutAPIApplicationGuildCommandsJSONBody, RESTPutAPIApplicationGuildCommandsResult, RouteBases, Routes } from "discord-api-types/v10";
 import { calcCataLevel, getProfiles } from "./hypixelUtils";
 import { SkyBlockProfileMember } from "@zikeji/hypixel/dist/types/Augmented/SkyBlock/ProfileMember";
 import { checkMinecraftInDB, updateMinecraftPlayerDataExp, updateMinecraftUser } from "./utils";
@@ -2134,10 +2134,6 @@ const BanlistTypes = [
     "OTHER"
 ] as const;
 
-const ChannelParents = {
-    staff: "823077464040931338"
-};
-
 export const IsleofDucks = {
     colours: {
         main: 0xFB9B00,
@@ -2146,7 +2142,6 @@ export const IsleofDucks = {
     serverID: ServerID,
     staticIDs: StaticIDs,
     channels: Channels,
-    channelParents: ChannelParents, // (Category IDs)
     channelGroups: ChannelGroups,
     ticketTypes: TicketTypes,
     transcriptForum: TranscriptForum,
@@ -2409,53 +2404,50 @@ export async function GetCurrentTranscript(): Promise<{
     };
 }
 
-// export async function CreateNewTranscriptChannel(guildId: Snowflake): Promise<Snowflake> {
-//     const year = new Date().getUTCFullYear();
-//     const { rows } = await sql`SELECT channelid FROM transcriptchannels WHERE year = ${year}`;
-//     if (!(!rows || rows.length === 0)) return rows[0].channelid;
+export async function CreateNewTranscriptChannel(guildId: Snowflake): Promise<Snowflake> {
+    const year = new Date().getUTCFullYear();
+    const { rows } = await sql`SELECT channelid FROM transcriptchannels WHERE year = ${year}`;
+    if (!(!rows || rows.length === 0)) return rows[0].channelid;
 
-//     const channel = await CreateChannel(guildId, {
-//         name: `ticket-transcripts-${year}`,
-//         type: ChannelType.GuildForum,
-//         parent_id: IsleofDucks.channelGroups.staff,
-//         available_tags: TranscriptForum.tags.map(tag => ({
-//             name: tag.name,
-//             emoji_id: tag.emojiId ?? null,
-//             emoji_name: tag.emojiName ?? null,
-//             moderated: true,
-//         })),
-//         default_forum_layout: ForumLayoutType.ListView,
-//         permission_overwrites: [
-//             {
-//                 id: guildId,
-//                 type: OverwriteType.Role,
-//                 deny: PermissionFlagsBits.ViewChannel.toString(),
-//             },
-//             {
-//                 id: IsleofDucks.roles.staff,
-//                 type: OverwriteType.Role,
-//                 allow: PermissionFlagsBits.ViewChannel.toString(),
-//             }
-//         ]
-//     });
+    const channel = await CreateChannel(guildId, {
+        name: `ticket-transcripts-${year}`,
+        type: ChannelType.GuildForum,
+        parent_id: IsleofDucks.channelGroups.staff,
+        available_tags: TranscriptForum.tags,
+        default_forum_layout: ForumLayoutType.ListView,
+        permission_overwrites: [
+            {
+                id: guildId,
+                type: OverwriteType.Role,
+                deny: PermissionFlagsBits.ViewChannel.toString(),
+            },
+            {
+                id: IsleofDucks.roles.staff,
+                type: OverwriteType.Role,
+                allow: PermissionFlagsBits.ViewChannel.toString(),
+            }
+        ]
+    });
 
-//     if (!channel || channel.type !== ChannelType.GuildForum) throw new Error("Failed to create transcript channel");
+    if (!channel || channel.type !== ChannelType.GuildForum) throw new Error("Failed to create transcript channel");
 
-//     const channelTags = channel.available_tags.map(tag => {
-//         const t = TranscriptForum.tags.find(t => t.name === tag.name);
-//         if (!t) return;
-//         return {
-//             id: tag.id,
-//             name: t.id
-//         };
-//     }).filter(tag => tag !== undefined);
+    const channelTags = channel.available_tags.map(tag => {
+        const t = TranscriptForum.tags.find(t => t.name === tag.name);
+        if (!t) return;
+        return {
+            id: tag.id,
+            name: t.id
+        };
+    }).filter(tag => tag !== undefined);
 
-//     await sql`INSERT INTO transcriptchannels (year, channelid, tags) VALUES (${year}, ${channel.id}, ${JSON.stringify(channelTags)})`;
+    await sql`INSERT INTO transcriptchannels (year, channelid, tags) VALUES (${year}, ${channel.id}, ${JSON.stringify(channelTags)})`;
 
-//     const updateWebhookRes = await UpdateWebhook("1320694367622533232", {
-//         channel_id: channel.id
-//     });
-// }
+    const updateWebhookRes = await UpdateWebhook("1320694367622533232", {
+        channel_id: channel.id
+    });
+
+    return channel.id;
+}
 
 export async function getUserDetails(accessToken: string, refreshToken: string, tries: number = 0): Promise<{
     success: false;
