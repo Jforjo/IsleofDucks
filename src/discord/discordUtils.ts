@@ -1994,37 +1994,44 @@ const TranscriptForum = {
         {
             id: "duckapp",
             name: "Duck Application",
-            emojiName: "🦆",
+            emoji_name: "🦆",
+            moderated: true
         },
         {
             id: "ducklingapp",
             name: "Duckling Application",
-            emojiName: "🦆",
+            emoji_name: "🦆",
+            moderated: true
         },
         {
             id: "support",
             name: "Support",
-            emojiName: "🎟️",
+            emoji_name: "🎟️",
+            moderated: true
         },
         {
             id: "sponsor",
             name: "Sponsor Giveaway",
-            emojiName: "💰",
+            emoji_name: "💰",
+            moderated: true
         },
         {
             id: "claim",
             name: "Giveaway Claim",
-            emojiName: "🎉",
+            emoji_name: "🎉",
+            moderated: true
         },
         {
             id: "carrierapp",
             name: "Carrier Application",
-            emojiId: "993695057850925066",
+            emoji_id: "993695057850925066",
+            moderated: true
         },
         {
             id: "carry",
             name: "Carry",
-            emojiId: "993695057850925066",
+            emoji_id: "993695057850925066",
+            moderated: true
         }
     ]
 };
@@ -2127,6 +2134,10 @@ const BanlistTypes = [
     "OTHER"
 ] as const;
 
+const ChannelParents = {
+    staff: "823077464040931338"
+};
+
 export const IsleofDucks = {
     colours: {
         main: 0xFB9B00,
@@ -2135,6 +2146,7 @@ export const IsleofDucks = {
     serverID: ServerID,
     staticIDs: StaticIDs,
     channels: Channels,
+    channelParents: ChannelParents, // (Category IDs)
     channelGroups: ChannelGroups,
     ticketTypes: TicketTypes,
     transcriptForum: TranscriptForum,
