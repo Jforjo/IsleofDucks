@@ -2404,10 +2404,14 @@ export async function GetCurrentTranscript(): Promise<{
     };
 }
 
-export async function CreateNewTranscriptChannel(guildId: Snowflake): Promise<Snowflake> {
-    const year = new Date().getUTCFullYear();
+export async function CreateNewTranscriptChannel(guildId: Snowflake, year: number): Promise<{
+    success: true;
+} | {
+    success: false;
+    message: string;
+}> {
     const { rows } = await sql`SELECT channelid FROM transcriptchannels WHERE year = ${year}`;
-    if (!(!rows || rows.length === 0)) return rows[0].channelid;
+    if (!(!rows || rows.length === 0)) return { success: false, message: "Transcript channel already exists" };
 
     const channel = await CreateChannel(guildId, {
         name: `ticket-transcripts-${year}`,
@@ -2429,7 +2433,37 @@ export async function CreateNewTranscriptChannel(guildId: Snowflake): Promise<Sn
         ]
     });
 
-    if (!channel || channel.type !== ChannelType.GuildForum) throw new Error("Failed to create transcript channel");
+    if (!channel || channel.type !== ChannelType.GuildForum) return { success: false, message: "Failed to create transcript channel" };
+
+    const thread = await CreateThread(channel.id, {
+        name: "Survey Responses",
+        message: {
+            embeds: [
+                {
+                    title: "Guild App",
+                    description: "Survey presented after players open a guild application ticket",
+                    fields: [
+                        {
+                            name: "Where did you find our guild?",
+                            value: [
+                                "0 SBZ/SBS Discord",
+                                "0 Forums",
+                                "0 On Hypixel",
+                                "0 A Friend",
+                                "0 I'm a Returning Member",
+                                "0 Other"
+                            ].join("\n"),
+                        },
+                    ],
+                    color: 0xFB9B00,
+                }
+            ]
+        }
+    });
+
+    if (!thread || thread.type !== ChannelType.GuildPublicThread) return { success: false, message: "Failed to create transcript thread" };
+
+    await PinMessage(channel.id, thread.id);
 
     const channelTags = channel.available_tags.map(tag => {
         const t = TranscriptForum.tags.find(t => t.name === tag.name);
@@ -2440,13 +2474,13 @@ export async function CreateNewTranscriptChannel(guildId: Snowflake): Promise<Sn
         };
     }).filter(tag => tag !== undefined);
 
-    await sql`INSERT INTO transcriptchannels (year, channelid, tags) VALUES (${year}, ${channel.id}, ${JSON.stringify(channelTags)})`;
+    await sql`INSERT INTO transcriptchannels (year, channelid, tags, surveyid) VALUES (${year}, ${channel.id}, ${JSON.stringify(channelTags)}, ${thread.id})`;
 
-    const updateWebhookRes = await UpdateWebhook("1320694367622533232", {
+    await UpdateWebhook("1320694367622533232", {
         channel_id: channel.id
     });
 
-    return channel.id;
+    return { success: true };
 }
 
 export async function getUserDetails(accessToken: string, refreshToken: string, tries: number = 0): Promise<{
