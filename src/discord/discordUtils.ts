@@ -2040,6 +2040,7 @@ const Surveys = [
         id: "guildapp",
         name: "Guild App",
         description: "Please take a moment to complete this brief survey while you wait for assistance from a staff member.",
+        internalDescription: "Survey presented after players open a guild application ticket",
         questions: [
             {
                 question: "Where did you find our guild?",
@@ -2435,33 +2436,27 @@ export async function CreateNewTranscriptChannel(guildId: Snowflake, year: numbe
 
     if (!channel || channel.type !== ChannelType.GuildForum) return { success: false, message: "Failed to create transcript channel" };
 
+    const survey = Surveys.find(s => s.id === "guildapp");
+    if (!survey) return { success: false, message: "Survey not found" };
+
     const thread = await CreateThread(channel.id, {
         name: "Survey Responses",
         message: {
             embeds: [
                 {
-                    title: "Guild App",
-                    description: "Survey presented after players open a guild application ticket",
-                    fields: [
-                        {
-                            name: "Where did you find our guild?",
-                            value: [
-                                "0 SBZ/SBS Discord",
-                                "0 Forums",
-                                "0 On Hypixel",
-                                "0 A Friend",
-                                "0 I'm a Returning Member",
-                                "0 Other"
-                            ].join("\n"),
-                        },
-                    ],
+                    title: survey.name,
+                    description: survey.internalDescription,
+                    fields: survey.questions.map(q => ({
+                        name: q.question,
+                        value: q.options.flat().map(option => `0 ${option.name}`).join("\n"),
+                    })),
                     color: 0xFB9B00,
                 }
             ]
         }
     });
 
-    if (!thread || thread.type !== ChannelType.GuildPublicThread) return { success: false, message: "Failed to create transcript thread" };
+    if (!thread || thread.type !== ChannelType.PublicThread) return { success: false, message: "Failed to create transcript thread" };
 
     await PinMessage(channel.id, thread.id);
 
