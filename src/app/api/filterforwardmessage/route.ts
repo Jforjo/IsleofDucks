@@ -29,6 +29,7 @@ export async function GET(request: NextRequest): Promise<Response> {
         });
     }
 
+    console.log("Fetching message with channelid:", channelid, "and messageid:", messageid);
     const message = await GetChannelMessage(channelid, messageid);
     if (!message) {
         return Response.json({
