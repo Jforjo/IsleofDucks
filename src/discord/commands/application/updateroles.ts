@@ -518,14 +518,14 @@ export async function UpdateBoosterRoles(guildID: Snowflake): Promise<{
             // It's counting them twice for some reason
             if (
                 (boosts.length >= 4 && !member.roles.includes(IsleofDucks.roles.booster2x)) ||
-                (boosts.length >= 2 && boosts[0].content === "2" && !member.roles.includes(IsleofDucks.roles.booster2x))
+                (boosts.length >= 2 && boosts[0]?.content === "2" && !member.roles.includes(IsleofDucks.roles.booster2x))
             ) {
                 await AddGuildMemberRole(guildID, member.user.id, IsleofDucks.roles.booster2x);
                 rolesAdded++;
                 usersHadRolesAdded.push(member.user.id);
             } else if (
-                (boosts.length < 4 && boosts[0].content === "" && member.roles.includes(IsleofDucks.roles.booster2x)) ||
-                (boosts.length < 2 && boosts[0].content === "2" && member.roles.includes(IsleofDucks.roles.booster2x))
+                (boosts.length < 4 && boosts[0]?.content === "" && member.roles.includes(IsleofDucks.roles.booster2x)) ||
+                (boosts.length < 2 && boosts[0]?.content === "2" && member.roles.includes(IsleofDucks.roles.booster2x))
             ) {
                 await RemoveGuildMemberRole(guildID, member.user.id, IsleofDucks.roles.booster2x);
                 rolesRemoved++;
