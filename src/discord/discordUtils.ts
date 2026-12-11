@@ -1276,6 +1276,25 @@ export async function TimeoutMember(guildId: Snowflake, memberId: Snowflake, dur
     return res.ok;
 }
 
+export async function UpdateNickname(guildId: Snowflake, memberId: Snowflake, nickname: string): Promise<boolean> {
+    if (!process.env.DISCORD_CLIENT_ID) throw new Error('DISCORD_CLIENT_ID is not defined');
+    if (!process.env.DISCORD_TOKEN) throw new Error('DISCORD_TOKEN is not defined');
+
+    const endpoint = Routes.guildMember(guildId, memberId);
+    const url = RouteBases.api + endpoint;
+    const res = await fetch(url, {
+        headers: {
+            Authorization: `Bot ${process.env.DISCORD_TOKEN}`,
+            'x-audit-log-reason': `Updating nickname to ${nickname}`,
+            'Content-Type': 'application/json'
+        },
+        method: 'PATCH',
+        body: JSON.stringify({ nick: nickname })
+    });
+
+    return res.ok;
+}
+
 export function ToPermissions(permissions: DiscordPermissions): Permissions {
     // https://discord.com/developers/docs/topics/permissions
     let perms = 0;

@@ -1,7 +1,7 @@
 import { APIChatInputApplicationCommandInteraction, APIChatInputApplicationCommandInteractionData, APIInteractionResponse, ApplicationCommandOptionType, ApplicationCommandType, ComponentType, InteractionResponseType, MessageFlags, MessageType, Snowflake } from "discord-api-types/v10";
-import { CreateInteractionResponse, FollowupMessage, IsleofDucks, GetAllGuildMembers, ConvertSnowflakeToDate, RemoveGuildMemberRole, AddGuildMemberRole, GetAllChannelMessages } from "@/discord/discordUtils";
+import { CreateInteractionResponse, FollowupMessage, IsleofDucks, GetAllGuildMembers, ConvertSnowflakeToDate, RemoveGuildMemberRole, AddGuildMemberRole, GetAllChannelMessages, UpdateNickname } from "@/discord/discordUtils";
 import { NextResponse } from "next/server";
-import { getGuildData, getHypixelPlayer } from "@/discord/hypixelUtils";
+import { getGuildData, getHypixelPlayer, getUsernameOrUUID } from "@/discord/hypixelUtils";
 import { checkLinked, getUserDataFromDiscordID, getUserDataFromUUID, linkDiscordToMinecraft, updateDiscordUser, updateMinecraftUser } from "@/discord/utils";
 
 export async function UpdateUserLevelRoles(guildID: Snowflake, userID: Snowflake): Promise<{
@@ -655,6 +655,57 @@ export async function UpdateDiscordData(userId: Snowflake, uuid: string): Promis
     return true;
 }
 
+export async function UpdateNicknames(guildId: Snowflake): Promise<boolean[]> {
+    const discUsers = await GetAllGuildMembers(guildId);
+
+    const res = await Promise.all(discUsers.map(async (user) => {
+        if (user.roles.includes(IsleofDucks.roles.staff)) return;
+        const oldNickname = user.nick;
+
+        const data = await getUserDataFromDiscordID(user.user.id);
+        if (!data || !data.success || !data.data.minecraft) return;
+
+        const uuid = data.data.minecraft.uuid;
+
+        const mojang = await getUsernameOrUUID(uuid);
+        if (!mojang || !mojang.success || !mojang.name) return;
+        const username = mojang.name;
+        if (oldNickname === username) return false;
+
+        try {
+            await UpdateNickname(guildId, user.user.id, username);
+            return true;
+        } catch (e) {
+            console.error(e);
+        }
+    }));
+    return res.filter(r => r === true);
+}
+
+export async function UpdateUserNickname(guildId: Snowflake, discordId: Snowflake): Promise<boolean> {
+    const discUsers = await GetAllGuildMembers(guildId);
+    const discordUser = discUsers.find(u => u.user.id === discordId);
+    if (!discordUser) return false;
+    if (discordUser.roles.includes(IsleofDucks.roles.staff)) return false;
+
+    const data = await getUserDataFromDiscordID(discordId);
+    if (!data || !data.success || !data.data.minecraft) return false;
+
+    const uuid = data.data.minecraft.uuid;
+
+    const mojang = await getUsernameOrUUID(uuid);
+    if (!mojang || !mojang.success || !mojang.name) return false;
+    const username = mojang.name;
+
+    try {
+        await UpdateNickname(guildId, discordId, username);
+        return true;
+    } catch (e) {
+        console.error(e);
+        return false;
+    }
+}
+
 export default async function(
     interaction: APIChatInputApplicationCommandInteraction
 ): Promise<
@@ -828,7 +879,43 @@ export default async function(
                 { success: true },
                 { status: 200 }
             );
+        } else if (options.user.nickname) {
+            const success = await UpdateUserNickname(interaction.guild.id, options.user.nickname.user);
+            if (!success) {
+                await FollowupMessage(interaction.token, {
+                    content: `Failed to update nickname for <@${options.user.nickname.user}>!`
+                });
+                return NextResponse.json(
+                    { success: false, error: `Failed to update nickname for ${options.user.nickname.user}` },
+                    { status: 400 }
+                );
+            }
+            await FollowupMessage(interaction.token, {
+                content: `Updated nickname for <@${options.user.nickname.user}>!`
+            });
+            return NextResponse.json(
+                { success: true },
+                { status: 200 }
+            );
         }
+    } else if (options.nicknames) {
+        const success = await UpdateNicknames(interaction.guild.id);
+        if (!success) {
+            await FollowupMessage(interaction.token, {
+                content: `Failed to update nicknames or no nicknames were changed!`
+            });
+            return NextResponse.json(
+                { success: false, error: `Failed to update nicknames or no nicknames were changed` },
+                { status: 400 }
+            );
+        }
+        await FollowupMessage(interaction.token, {
+            content: `Updated nicknames successfully for ${success.filter(r => r === true).length} users!`
+        });
+        return NextResponse.json(
+            { success: true },
+            { status: 200 }
+        );
     } else {
         await FollowupMessage(interaction.token, {
             content: "No valid subcommand provided!"
