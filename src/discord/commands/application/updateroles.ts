@@ -996,6 +996,11 @@ export const CommandData = {
             type: ApplicationCommandOptionType.Subcommand
         },
         {
+            name: "nicknames",
+            description: "Update nicknames for the users.",
+            type: ApplicationCommandOptionType.Subcommand
+        },
+        {
             name: "all",
             description: "Update all roles. This may take a while.",
             type: ApplicationCommandOptionType.Subcommand
@@ -1072,6 +1077,19 @@ export const CommandData = {
                             name: "uuid",
                             description: "The user's Minecraft UUID.",
                             type: ApplicationCommandOptionType.String,
+                            required: true
+                        }
+                    ]
+                },
+                {
+                    name: "nickname",
+                    description: "Update nicknames for the user.",
+                    type: ApplicationCommandOptionType.Subcommand,
+                    options: [
+                        {
+                            name: "user",
+                            description: "The user.",
+                            type: ApplicationCommandOptionType.User,
                             required: true
                         }
                     ]
