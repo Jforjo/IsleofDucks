@@ -883,7 +883,8 @@ export default async function(
             const success = await UpdateUserNickname(interaction.guild.id, options.user.nickname.user);
             if (!success) {
                 await FollowupMessage(interaction.token, {
-                    content: `Failed to update nickname for <@${options.user.nickname.user}>!`
+                    content: `Failed to update nickname for <@${options.user.nickname.user}>!`,
+                    embeds: null
                 });
                 return NextResponse.json(
                     { success: false, error: `Failed to update nickname for ${options.user.nickname.user}` },
@@ -891,7 +892,8 @@ export default async function(
                 );
             }
             await FollowupMessage(interaction.token, {
-                content: `Updated nickname for <@${options.user.nickname.user}>!`
+                content: `Updated nickname for <@${options.user.nickname.user}>!`,
+                embeds: null
             });
             return NextResponse.json(
                 { success: true },
@@ -902,7 +904,8 @@ export default async function(
         const success = await UpdateNicknames(interaction.guild.id);
         if (!success) {
             await FollowupMessage(interaction.token, {
-                content: `Failed to update nicknames or no nicknames were changed!`
+                content: `Failed to update nicknames or no nicknames were changed!`,
+                embeds: null
             });
             return NextResponse.json(
                 { success: false, error: `Failed to update nicknames or no nicknames were changed` },
@@ -910,7 +913,8 @@ export default async function(
             );
         }
         await FollowupMessage(interaction.token, {
-            content: `Updated nicknames successfully for ${success.filter(r => r === true).length} users!`
+            content: `Updated nicknames successfully for ${success.filter(r => r === true).length} users!`,
+            embeds: null
         });
         return NextResponse.json(
             { success: true },
@@ -918,7 +922,8 @@ export default async function(
         );
     } else {
         await FollowupMessage(interaction.token, {
-            content: "No valid subcommand provided!"
+            content: "No valid subcommand provided!",
+            embeds: null
         });
         return NextResponse.json(
             { success: false, error: "No valid subcommand provided" },
