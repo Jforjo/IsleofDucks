@@ -1,4 +1,4 @@
-import { getHypixelCollections, getProfiles } from "@/discord/hypixelUtils";
+import { getProfiles } from "@/discord/hypixelUtils";
 import type { NextRequest } from "next/server";
 
 export async function GET(request: NextRequest): Promise<Response> {
@@ -51,13 +51,6 @@ export async function GET(request: NextRequest): Promise<Response> {
         });
     }
 
-    // if (!profile.members[uuid].bestiary?.migrated_stats || !profile.members[uuid].bestiary?.migration) {
-    //     return Response.json({
-    //         success: false,
-    //         message: "Bestiary data is not migrated"
-    //     });
-    // }
-
     if (!profile.members[uuid].bestiary?.deaths) {
         return Response.json({
             success: false,
@@ -68,8 +61,6 @@ export async function GET(request: NextRequest): Promise<Response> {
     return Response.json({
         success: true,
         deaths: Object.entries(profile.members[uuid].bestiary.deaths).map(([id, count]) => ({ id, count })).reduce((acc, item) => {
-            // In case of last_killed_mob
-            // if (typeof item.count === 'string') return acc;
             // If the key doesn't exist, initialize it to 0, then add the count
             const idArr = item.id.split('_');
             if (!isNaN(Number(idArr[idArr.length - 1]))) idArr.pop();
