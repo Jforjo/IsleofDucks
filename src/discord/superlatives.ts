@@ -299,6 +299,10 @@ export default {
         title: "Headless Horseman Bestiary",
         value: (profile: SkyBlockProfileMember) => profile?.bestiary?.kills?.horseman_horse_100 ?? 0
     },
+    plhlegblastBestiary: {
+        title: "Plhlegblast Bestiary",
+        value: (profile: SkyBlockProfileMember) => profile?.bestiary?.kills?.pond_squid_300 ?? 0
+    },
     totalPestsBestiary: {
         title: "Total Pests Bestiary",
         value: (profile: SkyBlockProfileMember) => 
