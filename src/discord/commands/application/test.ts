@@ -1,4 +1,4 @@
-import { ConvertSnowflakeToDate, CreateInteractionResponse, EditMessage, FollowupMessage, GetAllGuildMembers, IsleofDucks, RemoveGuildMemberRole, SendMessage } from "@/discord/discordUtils";
+import { ConvertSnowflakeToDate, CreateInteractionResponse, CreateNewTranscriptChannel, EditMessage, FollowupMessage, GetAllGuildMembers, IsleofDucks, RemoveGuildMemberRole, SendMessage } from "@/discord/discordUtils";
 import { getHypixelAuctions, getHypixelBazaar, getHypixelItems, getHypixelPlayer } from "@/discord/hypixelUtils";
 import { checkMinecraftInDB, createMinecraftUser, getAllDiscordUsers, getAllLinkedUsers, getAllMinecraftUsers, getBannedPlayers, getImmunePlayers, getUserDataFromUUID, linkDiscordToMinecraft, updateDiscordUser, updateMinecraftUser } from "@/discord/utils";
 import { sql } from "@vercel/postgres";
@@ -174,79 +174,106 @@ export default async function(
     //     await addGuildLBBlacklistEntry(player.uuid, player.reason, player.type);
     // }
 
-    const items = await getHypixelItems();
-    if (!items.success) {
+    // const items = await getHypixelItems();
+    // if (!items.success) {
+    //     await FollowupMessage(interaction.token, {
+    //         flags: MessageFlags.IsComponentsV2,
+    //         components: [
+    //             {
+    //                 type: ComponentType.TextDisplay,
+    //                 content: `<t:${Math.floor(timestamp.getTime() / 1000) + 60}:R>`
+    //             }
+    //         ]
+    //     });
+    //     return NextResponse.json(
+    //         { success: false, error: "Failed to fetch Hypixel items" },
+    //         { status: 500 }
+    //     );
+    // }
+    // const bazaar = await getHypixelBazaar();
+    // if (!bazaar.success) {
+    //     await FollowupMessage(interaction.token, {
+    //         flags: MessageFlags.IsComponentsV2,
+    //         components: [
+    //             {
+    //                 type: ComponentType.TextDisplay,
+    //                 content: `<t:${Math.floor(timestamp.getTime() / 1000) + 60}:R>`
+    //             }
+    //         ]
+    //     });
+    //     return NextResponse.json(
+    //         { success: false, error: "Failed to fetch Hypixel bazaar" },
+    //         { status: 500 }
+    //     );
+    // }
+
+    // const prices = Object.entries(bazaar.bazaar.products).map(([key, value]) => {
+    //     if (!items.items) return;
+    //     const item = items.items.find(i => i.id === key);
+    //     return {
+    //         itemId: key,
+    //         bazaarPrice: value.sell_summary.sort((a, b) => b.pricePerUnit - a.pricePerUnit)[0]?.pricePerUnit ?? 0,
+    //         npcSellPrice: item?.npc_sell_price ?? 0,
+    //     }
+    // }).filter((p): p is NonNullable<typeof p> => p !== undefined).sort((a, b) => {
+    //     const aReturn = a.bazaarPrice > 0 ? (a.npcSellPrice - a.bazaarPrice) / a.bazaarPrice : -Infinity;
+    //     const bReturn = b.bazaarPrice > 0 ? (b.npcSellPrice - b.bazaarPrice) / b.bazaarPrice : -Infinity;
+    //     return bReturn - aReturn;
+    // });
+
+    // const message = {
+    //     flags: MessageFlags.IsComponentsV2,
+    //     components: [
+    //         {
+    //             type: ComponentType.Container,
+    //             accent_color: IsleofDucks.colours.main,
+    //             components: [
+    //                 {
+    //                     type: ComponentType.TextDisplay,
+    //                     content: `## BZ Flips to NPC`
+    //                 },
+    //                 { type: ComponentType.Separator },
+    //                 {
+    //                     type: ComponentType.TextDisplay,
+    //                     content: [
+    //                         "Item ID | Bazaar Price | NPC Sell Price",
+    //                         "--------|--------------|----------------",
+    //                         ...prices.slice(0, 20).map(p => `${p.itemId} | ${p.bazaarPrice} | ${p.npcSellPrice}`)
+    //                     ].join("\n")
+    //                 }
+    //             ]
+    //         }
+    //     ]
+    // } as RESTPostAPIChannelMessageJSONBody;
+
+    // await FollowupMessage(interaction.token, message);
+
+    const test = await CreateNewTranscriptChannel(IsleofDucks.serverID, 2027);
+    if (!test.success) {
         await FollowupMessage(interaction.token, {
             flags: MessageFlags.IsComponentsV2,
             components: [
                 {
                     type: ComponentType.TextDisplay,
-                    content: `<t:${Math.floor(timestamp.getTime() / 1000) + 60}:R>`
+                    content: `### Error:\n${test.message}`
                 }
             ]
         });
         return NextResponse.json(
-            { success: false, error: "Failed to fetch Hypixel items" },
+            { success: false, error: "Failed to create transcript channel" },
             { status: 500 }
         );
-    }
-    const bazaar = await getHypixelBazaar();
-    if (!bazaar.success) {
+    } else {
         await FollowupMessage(interaction.token, {
             flags: MessageFlags.IsComponentsV2,
             components: [
                 {
                     type: ComponentType.TextDisplay,
-                    content: `<t:${Math.floor(timestamp.getTime() / 1000) + 60}:R>`
+                    content: `### Success:\nTranscript channel created successfully`
                 }
             ]
         });
-        return NextResponse.json(
-            { success: false, error: "Failed to fetch Hypixel bazaar" },
-            { status: 500 }
-        );
     }
-
-    const prices = Object.entries(bazaar.bazaar.products).map(([key, value]) => {
-        if (!items.items) return;
-        const item = items.items.find(i => i.id === key);
-        return {
-            itemId: key,
-            bazaarPrice: value.sell_summary.sort((a, b) => b.pricePerUnit - a.pricePerUnit)[0]?.pricePerUnit ?? 0,
-            npcSellPrice: item?.npc_sell_price ?? 0,
-        }
-    }).filter((p): p is NonNullable<typeof p> => p !== undefined).sort((a, b) => {
-        const aReturn = a.bazaarPrice > 0 ? (a.npcSellPrice - a.bazaarPrice) / a.bazaarPrice : -Infinity;
-        const bReturn = b.bazaarPrice > 0 ? (b.npcSellPrice - b.bazaarPrice) / b.bazaarPrice : -Infinity;
-        return bReturn - aReturn;
-    });
-
-    const message = {
-        flags: MessageFlags.IsComponentsV2,
-        components: [
-            {
-                type: ComponentType.Container,
-                accent_color: IsleofDucks.colours.main,
-                components: [
-                    {
-                        type: ComponentType.TextDisplay,
-                        content: `## BZ Flips to NPC`
-                    },
-                    { type: ComponentType.Separator },
-                    {
-                        type: ComponentType.TextDisplay,
-                        content: [
-                            "Item ID | Bazaar Price | NPC Sell Price",
-                            "--------|--------------|----------------",
-                            ...prices.slice(0, 20).map(p => `${p.itemId} | ${p.bazaarPrice} | ${p.npcSellPrice}`)
-                        ].join("\n")
-                    }
-                ]
-            }
-        ]
-    } as RESTPostAPIChannelMessageJSONBody;
-
-    await FollowupMessage(interaction.token, message);
 
     return NextResponse.json(
         { success: true },
