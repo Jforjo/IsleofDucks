@@ -70,6 +70,7 @@ export async function GET(request: NextRequest): Promise<Response> {
         bestiary: Object.entries(profile.members[uuid].bestiary.kills).map(([id, count]) => ({ id, count })).reduce((acc, item) => {
             // In case of last_killed_mob
             if (typeof item.count === 'string') return acc;
+            acc[item.id] = acc[item.id] || 0;
             // If the key doesn't exist, initialize it to 0, then add the count
             const idArr = item.id.split('_');
             if (!isNaN(Number(idArr[idArr.length - 1]))) idArr.pop();
