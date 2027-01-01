@@ -248,32 +248,36 @@ export default async function(
 
     // await FollowupMessage(interaction.token, message);
 
-    const test = await CreateNewTranscriptChannel(IsleofDucks.serverID, 2027);
-    if (!test.success) {
-        await FollowupMessage(interaction.token, {
-            flags: MessageFlags.IsComponentsV2,
-            components: [
-                {
-                    type: ComponentType.TextDisplay,
-                    content: `### Error:\n${test.message}`
-                }
-            ]
-        });
-        return NextResponse.json(
-            { success: false, error: "Failed to create transcript channel" },
-            { status: 500 }
-        );
-    } else {
-        await FollowupMessage(interaction.token, {
-            flags: MessageFlags.IsComponentsV2,
-            components: [
-                {
-                    type: ComponentType.TextDisplay,
-                    content: `### Success:\nTranscript channel created successfully`
-                }
-            ]
-        });
-    }
+    // const test = await CreateNewTranscriptChannel(IsleofDucks.serverID, 2027);
+    // if (!test.success) {
+    //     await FollowupMessage(interaction.token, {
+    //         flags: MessageFlags.IsComponentsV2,
+    //         components: [
+    //             {
+    //                 type: ComponentType.TextDisplay,
+    //                 content: `### Error:\n${test.message}`
+    //             }
+    //         ]
+    //     });
+    //     return NextResponse.json(
+    //         { success: false, error: "Failed to create transcript channel" },
+    //         { status: 500 }
+    //     );
+    // } else {
+    //     await FollowupMessage(interaction.token, {
+    //         flags: MessageFlags.IsComponentsV2,
+    //         components: [
+    //             {
+    //                 type: ComponentType.TextDisplay,
+    //                 content: `### Success:\nTranscript channel created successfully`
+    //             }
+    //         ]
+    //     });
+    // }
+
+    await EditMessage("1459947888003125384", "1459960630265123057", {
+        content: `**Total Survey Responses**\n0 Guild App`
+    });
 
     return NextResponse.json(
         { success: true },
