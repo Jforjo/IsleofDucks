@@ -2508,7 +2508,7 @@ export async function CreateNewTranscriptChannel(guildId: Snowflake, year: numbe
         };
     }).filter(tag => tag !== undefined);
 
-    await sql`INSERT INTO transcriptchannels (year, channelid, tags, surveyid) VALUES (${year}, ${channel.id}, ${JSON.stringify(channelTags)}, ${thread.id})`;
+    await sql`INSERT INTO transcriptchannels (channelid, tags, surveyid) VALUES (${channel.id}, ${JSON.stringify(channelTags)}, ${thread.id})`;
 
     await UpdateWebhook("1320694367622533232", {
         channel_id: channel.id
