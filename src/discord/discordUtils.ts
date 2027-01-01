@@ -2481,6 +2481,7 @@ export async function CreateNewTranscriptChannel(guildId: Snowflake, year: numbe
     const thread = await CreateThread(channel.id, {
         name: "Survey Responses",
         message: {
+            content: `**Total Survey Responses**\n0 ${survey.name}`,
             embeds: [
                 {
                     title: survey.name,
@@ -2513,6 +2514,8 @@ export async function CreateNewTranscriptChannel(guildId: Snowflake, year: numbe
     await UpdateWebhook("1320694367622533232", {
         channel_id: channel.id
     });
+
+    await PinMessage(channel.id, thread.id);
 
     return { success: true };
 }
