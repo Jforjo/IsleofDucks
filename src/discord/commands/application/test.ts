@@ -275,7 +275,7 @@ export default async function(
     //     });
     // }
 
-    await EditMessage("1588469960781598792", "1588469961385312429", {
+    await EditMessage("1588469961385312429", "1588469961385312429", {
         content: `**Total Survey Responses**\n1 Guild App`
     });
 
