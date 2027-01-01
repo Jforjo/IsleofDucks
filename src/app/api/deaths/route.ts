@@ -65,7 +65,8 @@ export async function GET(request: NextRequest): Promise<Response> {
             // If the key doesn't exist, initialize it to 0, then add the count
             const idArr = item.id.split('_');
             if (!isNaN(Number(idArr[idArr.length - 1]))) idArr.pop();
-            acc[idArr.join('_')] = (acc[idArr.join('_')] || 0) + item.count;
+            if (item.id !== idArr.join('_'))
+                acc[idArr.join('_')] = (acc[idArr.join('_')] || 0) + item.count;
             return acc;
         }, {} as { [key: string]: number })
     });
