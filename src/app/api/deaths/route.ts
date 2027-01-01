@@ -63,7 +63,7 @@ export async function GET(request: NextRequest): Promise<Response> {
     return Response.json({
         success: true,
         deaths: Object.entries(profile.members[uuid].bestiary.deaths).map(([id, count]) => ({ id, count })).reduce((acc, item) => {
-            acc[item.id] = acc[item.id] || 0;
+            acc[item.id] = item.count;
             // If the key doesn't exist, initialize it to 0, then add the count
             const idArr = item.id.split('_');
             if (!isNaN(Number(idArr[idArr.length - 1]))) idArr.pop();
